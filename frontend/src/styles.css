@@ -1,14 +1,20 @@
 @import "tailwindcss";
 
 :root {
-  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  font-family: "Segoe UI", Inter, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
   color: #202a3a;
   background: #f5f6f8;
   font-synthesis: none;
   --bg: #f5f6f8;
   --panel: #fff;
   --text: #202a3a;
-  --muted: #657387;
+  --muted: #586b80;
+  --teal: #287f79;
+  --amber: #ab6e25;
+  --violet: #7965a6;
+  --chart-text: #586b80;
   --line: #e8ebef;
   --blue: #2973cf;
   --soft: #f0f5fc;
@@ -65,25 +71,25 @@ p {
   margin: 0;
 }
 h1 {
-  font-size: 30px;
-  letter-spacing: -1.2px;
+  font-size: 32px;
+  letter-spacing: -0.8px;
   line-height: 1.25;
   font-weight: 650;
 }
 h2 {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 650;
   letter-spacing: -0.3px;
 }
 h3 {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
 }
 p {
   line-height: 1.7;
 }
 small {
-  font-size: 11px;
+  font-size: 14px;
 }
 button {
   border: 0;
@@ -98,7 +104,7 @@ select {
   color: var(--text);
   padding: 9px 11px;
   min-width: 0;
-  font-size: 12px;
+  font-size: 14px;
   height: 37px;
 }
 input[type="checkbox"] {
@@ -128,7 +134,7 @@ input[type="number"] {
   border-radius: 5px;
   padding: 9px 12px;
   white-space: nowrap;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 17px;
   font-weight: 550;
   transition: background 0.15s;
@@ -220,7 +226,7 @@ input[type="number"] {
 .brand small {
   display: block;
   letter-spacing: 1.45px;
-  font-size: 7px;
+  font-size: 10px;
   font-weight: 600;
   color: var(--muted);
   margin-top: 5px;
@@ -275,7 +281,7 @@ input[type="number"] {
 }
 .nav-group > p {
   color: #9ba2af;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 650;
   letter-spacing: 1.6px;
   padding: 0 13px 11px;
@@ -286,7 +292,7 @@ input[type="number"] {
   gap: 11px;
   padding: 10px 13px;
   margin: 3px 0;
-  font-size: 11px;
+  font-size: 14px;
   color: #748092;
   border-radius: 5px;
 }
@@ -314,7 +320,7 @@ input[type="number"] {
   padding: 22px 0;
 }
 .data-mark {
-  font-size: 8px;
+  font-size: 11px;
   letter-spacing: 1px;
   color: var(--muted);
   display: flex;
@@ -330,7 +336,7 @@ input[type="number"] {
   flex-shrink: 0;
 }
 .sidebar-bottom > p {
-  font-size: 10px;
+  font-size: 13px;
   color: var(--muted);
   margin: 6px 0 17px;
 }
@@ -338,7 +344,7 @@ input[type="number"] {
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 10px;
+  font-size: 13px;
   color: var(--muted);
 }
 .sidebar-bottom > a svg:last-child {
@@ -375,11 +381,11 @@ input[type="number"] {
   background: none;
   flex: 1;
   width: 100%;
-  font-size: 11px;
+  font-size: 14px;
   padding-left: 0;
 }
 .global-search kbd {
-  font-size: 10px;
+  font-size: 13px;
   border: 1px solid var(--line);
   padding: 1px 5px;
   border-radius: 3px;
@@ -392,7 +398,7 @@ input[type="number"] {
   margin-left: auto;
 }
 .season-label {
-  font-size: 8px;
+  font-size: 11px;
   letter-spacing: 1px;
   color: var(--muted);
   font-weight: 650;
@@ -406,7 +412,7 @@ input[type="number"] {
   appearance: none;
   border: 0;
   padding: 0;
-  font-size: 11px;
+  font-size: 14px;
   height: auto;
   font-weight: 600;
 }
@@ -424,7 +430,7 @@ input[type="number"] {
   color: #52728e;
   display: grid;
   place-items: center;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
   border-radius: 50%;
 }
@@ -445,7 +451,7 @@ input[type="number"] {
   align-items: center;
   gap: 10px;
   padding: 10px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .search-results > a:hover {
   background: var(--soft);
@@ -455,7 +461,7 @@ input[type="number"] {
   color: var(--muted);
 }
 .search-results p {
-  font-size: 12px;
+  font-size: 14px;
   padding: 15px;
 }
 .close-search {
@@ -469,7 +475,7 @@ input[type="number"] {
   gap: 8px;
   background: #fff4dc;
   color: #90652f;
-  font-size: 10px;
+  font-size: 13px;
   padding: 8px 32px;
   border-bottom: 1px solid #ebd7b1;
 }
@@ -500,11 +506,11 @@ main {
 }
 .page-heading p {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   margin-top: 9px;
 }
 .eyebrow {
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 650;
   letter-spacing: 1.6px;
   color: #8e98a5;
@@ -517,13 +523,13 @@ main {
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 10px;
+  font-size: 13px;
   color: var(--muted);
   margin-top: -3px;
   margin-bottom: 22px;
 }
 .pill {
-  font-size: 8px;
+  font-size: 11px;
   letter-spacing: 1px;
   background: var(--panel);
   border: 1px solid var(--line);
@@ -553,11 +559,11 @@ main {
 }
 .panel-heading .eyebrow {
   margin-bottom: 5px;
-  font-size: 7px;
+  font-size: 10px;
   letter-spacing: 1.3px;
 }
 .panel-heading p {
-  font-size: 10px;
+  font-size: 13px;
   color: var(--muted);
   margin-top: 5px;
 }
@@ -566,7 +572,7 @@ main {
   align-items: center;
   gap: 5px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
   white-space: nowrap;
 }
 .text-link:hover {
@@ -582,7 +588,7 @@ main {
   padding: 20px 22px;
 }
 .stat-label {
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 1.1px;
   color: #8993a1;
@@ -602,14 +608,14 @@ main {
   margin-top: 12px;
 }
 .stat-value small {
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 0.2px;
   color: var(--muted);
   margin-left: 7px;
   font-weight: 400;
 }
 .stat-card p {
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
   margin-top: 8px;
   overflow: hidden;
@@ -631,7 +637,7 @@ main {
 }
 .tabs button {
   padding: 8px 0 13px;
-  font-size: 10px;
+  font-size: 13px;
   color: var(--muted);
   border-bottom: 2px solid transparent;
   white-space: nowrap;
@@ -649,14 +655,14 @@ table {
   border-collapse: collapse;
   width: 100%;
   text-align: left;
-  font-size: 11px;
+  font-size: 14px;
   white-space: nowrap;
 }
 thead {
   background: var(--bg);
 }
 th {
-  font-size: 8px;
+  font-size: 11px;
   color: #929aa7;
   font-weight: 550;
   letter-spacing: 0.7px;
@@ -679,7 +685,7 @@ td {
   padding: 14px 15px;
   border-bottom: 1px solid var(--line);
   font-variant-numeric: tabular-nums;
-  font-size: 11px;
+  font-size: 14px;
 }
 tbody tr:last-child td {
   border-bottom: 0;
@@ -695,7 +701,7 @@ tbody tr:hover {
   color: #a0a7b3;
   padding-right: 4px;
   padding-left: 23px;
-  font-size: 9px;
+  font-size: 12px;
 }
 .entity-link {
   display: flex;
@@ -703,13 +709,13 @@ tbody tr:hover {
   gap: 9px;
 }
 .entity-link strong {
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 600;
 }
 .entity-link small {
   display: block;
   color: #9ba4b0;
-  font-size: 8px;
+  font-size: 11px;
   margin-top: 3px;
 }
 .entity-link > svg {
@@ -728,7 +734,7 @@ tbody tr:hover {
   background: color-mix(in srgb, var(--entity-color) 10%, var(--panel));
   color: var(--entity-color);
   border-radius: 50%;
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 600;
   flex-shrink: 0;
 }
@@ -742,7 +748,7 @@ tbody tr:hover {
   gap: 8px;
   padding: 13px 23px;
   border-top: 1px solid var(--line);
-  font-size: 8px;
+  font-size: 11px;
   color: #9ba3af;
 }
 .panel-foot a {
@@ -760,7 +766,7 @@ tbody tr:hover {
   margin: 0 23px;
 }
 .standings-header {
-  font-size: 8px;
+  font-size: 11px;
   color: #9ca4b0;
   padding-bottom: 13px;
 }
@@ -771,7 +777,7 @@ tbody tr:hover {
 .standing-row {
   padding: 12px 0;
   border-top: 1px solid var(--line);
-  font-size: 10px;
+  font-size: 13px;
 }
 .standing-row > span:first-child {
   display: flex;
@@ -779,7 +785,7 @@ tbody tr:hover {
   gap: 11px;
 }
 .standing-row small {
-  font-size: 8px;
+  font-size: 11px;
   color: var(--muted);
   width: 8px;
 }
@@ -790,7 +796,7 @@ tbody tr:hover {
   height: 23px;
   display: grid;
   place-items: center;
-  font-size: 9px;
+  font-size: 12px;
   color: var(--blue);
   border-radius: 50%;
   font-weight: 700;
@@ -802,7 +808,7 @@ tbody tr:hover {
   gap: 8px;
   padding: 16px;
   color: #7f8b9c;
-  font-size: 9px;
+  font-size: 12px;
   border-top: 1px solid var(--line);
   margin-top: 6px;
 }
@@ -844,7 +850,7 @@ tbody tr:hover {
 }
 .game-date {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 11px;
   display: flex;
   justify-content: space-between;
   gap: 5px;
@@ -852,19 +858,19 @@ tbody tr:hover {
 }
 .game-date small {
   color: #6c8797;
-  font-size: 7px;
+  font-size: 10px;
 }
 .mini-game > div {
   display: flex;
   justify-content: space-between;
   margin: 8px 0;
-  font-size: 10px;
+  font-size: 13px;
 }
 .mini-game b {
   font-variant-numeric: tabular-nums;
 }
 .box-link {
-  font-size: 8px;
+  font-size: 11px;
   color: var(--muted);
   display: flex;
   align-items: center;
@@ -883,7 +889,7 @@ tbody tr:hover {
 }
 .shot-promo .eyebrow {
   color: #9eb0c5;
-  font-size: 7px;
+  font-size: 10px;
   letter-spacing: 1.1px;
 }
 .shot-promo h2 {
@@ -894,13 +900,13 @@ tbody tr:hover {
   position: relative;
 }
 .shot-promo p {
-  font-size: 9px;
+  font-size: 12px;
   color: #a6b2c2;
   margin-top: 11px;
 }
 .shot-promo .button {
   margin-top: 17px;
-  font-size: 9px;
+  font-size: 12px;
   background: #f3f6fa;
   color: #293e55;
   border: 0;
@@ -918,7 +924,7 @@ tbody tr:hover {
   align-items: center;
   gap: 8px;
   color: #9ba3af;
-  font-size: 9px;
+  font-size: 12px;
   margin: 24px 0 4px;
 }
 .data-caption > a {
@@ -935,7 +941,7 @@ footer {
   gap: 12px;
   padding: 20px 32px;
   border-top: 1px solid var(--line);
-  font-size: 8px;
+  font-size: 11px;
   color: #9ca5b1;
   margin-top: 16px;
 }
@@ -952,7 +958,7 @@ footer > a {
   min-width: 0;
 }
 .field > span {
-  font-size: 8px;
+  font-size: 11px;
   letter-spacing: 1px;
   color: var(--muted);
   font-weight: 600;
@@ -986,18 +992,18 @@ footer > a {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
+  font-size: 14px;
 }
 .table-caption {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 15px 23px;
-  font-size: 10px;
+  font-size: 13px;
   border-top: 1px solid var(--line);
 }
 .table-caption > span {
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
 }
 .pager {
@@ -1006,7 +1012,7 @@ footer > a {
   justify-content: space-between;
   padding: 15px 23px;
   border-top: 1px solid var(--line);
-  font-size: 10px;
+  font-size: 13px;
   color: var(--muted);
 }
 .pager .row {
@@ -1016,7 +1022,7 @@ footer > a {
   padding: 6px;
 }
 .footnote {
-  font-size: 10px;
+  font-size: 13px;
   color: var(--muted);
   margin: 15px 0;
   line-height: 1.8;
@@ -1037,13 +1043,13 @@ footer > a {
   color: #9dabbc;
 }
 .empty h3 {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 550;
   color: var(--text);
 }
 .empty p {
   max-width: 480px;
-  font-size: 11px;
+  font-size: 14px;
 }
 .skeleton {
   padding: 25px;
@@ -1072,11 +1078,11 @@ footer > a {
   color: #ab5c59;
 }
 .error p {
-  font-size: 12px;
+  font-size: 14px;
   margin: 10px 0;
 }
 .badge {
-  font-size: 8px;
+  font-size: 11px;
   padding: 5px 7px;
   background: var(--soft);
   color: #6385a6;
@@ -1109,7 +1115,7 @@ footer > a {
 }
 .profile-summary span {
   display: block;
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 1px;
   color: var(--muted);
 }
@@ -1122,14 +1128,14 @@ footer > a {
 }
 .profile-summary small {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 11px;
 }
 .back-link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
   margin-bottom: 25px;
 }
 .chart-controls {
@@ -1142,7 +1148,7 @@ footer > a {
   padding: 25px;
 }
 .prose p {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   margin: 14px 0;
 }
@@ -1155,7 +1161,7 @@ footer > a {
 }
 .prose pre {
   overflow: auto;
-  font-size: 11px;
+  font-size: 14px;
   padding: 15px;
   background: var(--bg);
   border: 1px solid var(--line);
@@ -1174,7 +1180,7 @@ footer > a {
   gap: 15px;
   padding: 13px 0;
   border-bottom: 1px solid var(--line);
-  font-size: 11px;
+  font-size: 14px;
 }
 .metric-list > div:last-child {
   border: 0;
@@ -1211,13 +1217,13 @@ footer > a {
   margin-bottom: 23px;
 }
 .team-card .eyebrow {
-  font-size: 7px;
+  font-size: 10px;
 }
 .team-card h2 {
   margin: 9px 0;
 }
 .team-card p {
-  font-size: 10px;
+  font-size: 13px;
   color: var(--muted);
 }
 .team-card > div {
@@ -1229,12 +1235,12 @@ footer > a {
   gap: 25px;
 }
 .team-card > div span {
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
 }
 .team-card > div strong {
   display: block;
-  font-size: 16px;
+  font-size: 18px;
   color: var(--text);
   margin-top: 7px;
 }
@@ -1252,7 +1258,7 @@ footer > a {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-size: 11px;
+  font-size: 14px;
   padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: 4px;
@@ -1260,7 +1266,7 @@ footer > a {
 }
 .chip small {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
 }
 .chip button {
   display: grid;
@@ -1272,7 +1278,7 @@ footer > a {
   background: var(--bg);
 }
 .comparison-basis p {
-  font-size: 10px;
+  font-size: 13px;
   color: var(--muted);
   margin-left: auto;
 }
@@ -1296,7 +1302,7 @@ footer > a {
   gap: 18px;
   flex-wrap: wrap;
   padding: 16px;
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
   border-top: 1px solid var(--line);
 }
@@ -1315,7 +1321,7 @@ footer > a {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  font-size: 10px;
+  font-size: 13px;
   color: var(--muted);
   padding: 18px 5px;
 }
@@ -1332,7 +1338,7 @@ footer > a {
   gap: 15px;
   padding: 20px 0;
   align-items: center;
-  font-size: 11px;
+  font-size: 14px;
 }
 .zone-list small {
   color: var(--muted);
@@ -1355,7 +1361,7 @@ footer > a {
   gap: 15px;
   padding: 22px 25px;
   border-top: 1px solid var(--line);
-  font-size: 12px;
+  font-size: 14px;
 }
 .game-list > a:hover {
   background: var(--soft);
@@ -1381,7 +1387,7 @@ footer > a {
   gap: 20px;
   padding: 18px 0;
   border-top: 1px solid var(--line);
-  font-size: 11px;
+  font-size: 14px;
 }
 .timeline strong {
   min-width: 95px;
@@ -1397,7 +1403,7 @@ footer > a {
   margin: auto;
 }
 .correlation-readout > span {
-  font-size: 8px;
+  font-size: 11px;
   letter-spacing: 1px;
   color: var(--muted);
 }
@@ -1425,7 +1431,7 @@ footer > a {
   margin-bottom: 20px;
 }
 .saved-card p {
-  font-size: 10px;
+  font-size: 13px;
   color: var(--muted);
   margin: 15px 0;
 }
@@ -1439,7 +1445,7 @@ footer > a {
 }
 .coverage-grid span {
   display: block;
-  font-size: 10px;
+  font-size: 13px;
   text-transform: uppercase;
   color: var(--muted);
   letter-spacing: 1px;
@@ -1457,7 +1463,7 @@ footer > a {
   align-items: center;
   gap: 15px;
   flex-wrap: wrap;
-  font-size: 11px;
+  font-size: 14px;
 }
 .sync-list small {
   color: var(--muted);
@@ -1465,7 +1471,7 @@ footer > a {
 }
 .sync-list .error-text {
   width: 100%;
-  font-size: 11px;
+  font-size: 14px;
   color: #b4605b;
 }
 .dialog-overlay {
@@ -1496,7 +1502,12 @@ footer > a {
   --bg: #141c27;
   --panel: #1b2634;
   --text: #e4eaf2;
-  --muted: #95a2b3;
+  --muted: #b1bece;
+  --blue: #81aff1;
+  --teal: #76beb1;
+  --amber: #dfb675;
+  --violet: #b7a1df;
+  --chart-text: #b1bece;
   --line: #2b3746;
   --soft: #25374c;
   background: var(--bg);
@@ -1524,7 +1535,7 @@ footer > a {
     font-size: 36px;
   }
   .nav-group > a {
-    font-size: 12px;
+    font-size: 14px;
   }
   .stat-grid {
     gap: 22px;
@@ -1546,7 +1557,7 @@ footer > a {
   .nav-group > a {
     padding-left: 8px;
     gap: 8px;
-    font-size: 10px;
+    font-size: 13px;
   }
   .topbar {
     padding: 0 24px;
@@ -1564,7 +1575,7 @@ footer > a {
     font-size: 28px;
   }
   .stat-label {
-    font-size: 7px;
+    font-size: 10px;
   }
   .stat-grid {
     gap: 12px;
@@ -1603,7 +1614,7 @@ footer > a {
   .game-list > a {
     grid-template-columns: 90px 1fr 25px 15px 1fr 25px 50px 15px;
     gap: 10px;
-    font-size: 11px;
+    font-size: 14px;
   }
   .global-search kbd {
     display: none;
@@ -1711,7 +1722,7 @@ footer > a {
     letter-spacing: -0.8px;
   }
   h2 {
-    font-size: 15px;
+    font-size: 16px;
   }
   main {
     padding: 25px 16px 15px;
@@ -1721,7 +1732,7 @@ footer > a {
     gap: 8px;
   }
   .global-search input {
-    font-size: 10px;
+    font-size: 13px;
   }
   .topbar-right {
     gap: 2px;
@@ -1731,14 +1742,14 @@ footer > a {
     display: none;
   }
   .season-select select {
-    font-size: 10px;
+    font-size: 13px;
   }
   .season-select svg {
     width: 10px;
   }
   .fixture-banner {
     padding: 8px 16px;
-    font-size: 8px;
+    font-size: 11px;
   }
   .fixture-banner strong {
     font-weight: 500;
@@ -1751,14 +1762,14 @@ footer > a {
     margin-top: 15px;
   }
   .page-heading p {
-    font-size: 11px;
+    font-size: 14px;
   }
   .page-heading .eyebrow {
-    font-size: 7px;
+    font-size: 10px;
   }
   .dashboard-note {
     gap: 8px;
-    font-size: 8px;
+    font-size: 11px;
   }
   .stat-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -1769,13 +1780,13 @@ footer > a {
     padding: 17px;
   }
   .stat-label {
-    font-size: 7px;
+    font-size: 10px;
   }
   .stat-value {
     font-size: 29px;
   }
   .stat-card p {
-    font-size: 8px;
+    font-size: 11px;
   }
   .dashboard-grid,
   .two-col,
@@ -1788,7 +1799,7 @@ footer > a {
     min-height: 245px;
   }
   .leaders-panel .panel-heading .text-link {
-    font-size: 8px;
+    font-size: 11px;
   }
   .leaders-panel .panel-heading {
     padding: 18px 15px;
@@ -1798,14 +1809,14 @@ footer > a {
   }
   .panel-foot {
     padding: 13px 15px;
-    font-size: 7px;
+    font-size: 10px;
   }
   .leaders-panel td,
   .leaders-panel th {
     padding: 13px 8px;
   }
   .entity-link strong {
-    font-size: 9px;
+    font-size: 12px;
   }
   .entity-link {
     gap: 7px;
@@ -1813,14 +1824,14 @@ footer > a {
   .avatar {
     width: 24px;
     height: 24px;
-    font-size: 7px;
+    font-size: 10px;
   }
   .tabs {
     gap: 21px;
     padding: 0 15px;
   }
   .tabs button {
-    font-size: 9px;
+    font-size: 12px;
   }
   .game-cards {
     gap: 9px;
@@ -1830,7 +1841,7 @@ footer > a {
     padding: 10px;
   }
   .game-date {
-    font-size: 7px;
+    font-size: 10px;
     display: block;
   }
   .game-date small {
@@ -1839,7 +1850,7 @@ footer > a {
   }
   .data-caption {
     align-items: flex-start;
-    font-size: 8px;
+    font-size: 11px;
   }
   .data-caption svg {
     flex-shrink: 0;
@@ -1849,7 +1860,7 @@ footer > a {
   }
   footer {
     padding: 18px 16px;
-    font-size: 7px;
+    font-size: 10px;
   }
   .filter-bar {
     padding: 18px 15px;
@@ -1870,7 +1881,7 @@ footer > a {
   .table-caption {
     padding: 15px;
     display: block;
-    font-size: 10px;
+    font-size: 13px;
   }
   .table-caption > span {
     display: block;
@@ -1878,10 +1889,10 @@ footer > a {
   }
   .table-scroll td,
   .table-scroll th {
-    font-size: 10px;
+    font-size: 13px;
   }
   .table-scroll th {
-    font-size: 8px;
+    font-size: 11px;
   }
   .profile-summary {
     grid-template-columns: repeat(3, 1fr);
@@ -1894,10 +1905,10 @@ footer > a {
     font-size: 24px;
   }
   .profile-summary small {
-    font-size: 7px;
+    font-size: 10px;
   }
   .profile-summary span {
-    font-size: 8px;
+    font-size: 11px;
   }
   .team-grid {
     grid-template-columns: 1fr 1fr;
@@ -1923,7 +1934,7 @@ footer > a {
     font-size: 6px;
   }
   .team-card h2 {
-    font-size: 13px;
+    font-size: 15px;
   }
   .comparison-basis p {
     width: 100%;
@@ -1936,7 +1947,7 @@ footer > a {
     padding: 10px;
   }
   .court-legend {
-    font-size: 8px;
+    font-size: 11px;
     gap: 10px;
   }
   .zone-list {
@@ -1944,7 +1955,7 @@ footer > a {
   }
   .zone-list > div {
     grid-template-columns: 95px 1fr 50px 40px;
-    font-size: 9px;
+    font-size: 12px;
     gap: 10px;
   }
   .shot-tabs {
@@ -1957,7 +1968,7 @@ footer > a {
   }
   .game-list > a > span:first-child {
     grid-column: 1/-1;
-    font-size: 9px;
+    font-size: 12px;
   }
   .game-list > a > .badge {
     grid-column: 1/4;
@@ -1970,7 +1981,7 @@ footer > a {
   .scoreboard {
     gap: 18px;
     padding: 25px 15px;
-    font-size: 13px;
+    font-size: 15px;
   }
   .scoreboard strong {
     font-size: 36px;
@@ -1980,7 +1991,7 @@ footer > a {
   }
   .timeline > div {
     gap: 12px;
-    font-size: 10px;
+    font-size: 13px;
   }
   .timeline strong {
     min-width: 75px;
@@ -2028,7 +2039,7 @@ footer > a {
   grid-template-columns: 35px 1fr 36px;
   align-items: center;
   gap: 12px;
-  font-size: 11px;
+  font-size: 14px;
   color: var(--muted);
 }
 .percentile-grid strong {
@@ -2069,5 +2080,160 @@ footer {
   }
   .mobile-drawer .nav-group > a {
     min-height: 44px;
+  }
+}
+
+/* Restrained color accents and a readable type hierarchy. */
+.brand small {
+  font-size: 8px;
+  letter-spacing: 1px;
+}
+.nav-group > a {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.nav-group > a.active {
+  box-shadow: inset 2px 0 0 var(--blue);
+}
+.nav-group > p,
+.eyebrow,
+.field > span {
+  font-size: 11px;
+  letter-spacing: 1.1px;
+}
+.page-heading p,
+.prose p {
+  font-size: 14px;
+}
+.panel-heading .eyebrow {
+  font-size: 10px;
+}
+.entity-link strong {
+  font-size: 14px;
+}
+.entity-link small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.stat-card {
+  --card-accent: var(--blue);
+  border-top: 3px solid var(--card-accent);
+  background: color-mix(in srgb, var(--card-accent) 4%, var(--panel));
+}
+.stat-card:nth-child(2) {
+  --card-accent: var(--teal);
+}
+.stat-card:nth-child(3) {
+  --card-accent: var(--amber);
+}
+.stat-card:nth-child(4) {
+  --card-accent: var(--violet);
+}
+.stat-card .stat-value,
+.stat-card .stat-label svg {
+  color: var(--card-accent);
+}
+.stat-label {
+  font-size: 11px;
+  letter-spacing: 0.8px;
+}
+.stat-card p {
+  font-size: 12px;
+}
+.stat-value {
+  font-weight: 650;
+}
+.panel-heading h2 {
+  font-size: 18px;
+}
+.pill {
+  background: color-mix(in srgb, var(--teal) 7%, var(--panel));
+  border-color: color-mix(in srgb, var(--teal) 22%, var(--line));
+  color: var(--teal);
+}
+.team-icon,
+.large-team-icon {
+  color: var(--teal);
+  background: color-mix(in srgb, var(--teal) 9%, var(--panel));
+}
+.shot-promo {
+  background: #1e424a;
+}
+.shot-promo .eyebrow {
+  color: #e4bf87;
+}
+.shot-promo p {
+  color: #c3d5d8;
+}
+.court-decoration {
+  color: #90bcb84a;
+}
+.chart-panel svg text {
+  fill: var(--chart-text);
+  font-size: 12px;
+}
+input::placeholder {
+  color: var(--muted);
+  opacity: 0.85;
+}
+.button {
+  min-height: 38px;
+}
+th {
+  font-size: 11px;
+  letter-spacing: 0.4px;
+}
+td {
+  font-size: 14px;
+}
+@media (max-width: 1200px) {
+  .nav-group > a {
+    font-size: 13px;
+  }
+}
+@media (max-width: 650px) {
+  .global-search input {
+    font-size: 13px;
+  }
+  .page-heading p {
+    font-size: 14px;
+  }
+  .page-heading .eyebrow,
+  .panel-heading .eyebrow {
+    font-size: 10px;
+  }
+  .entity-link strong {
+    font-size: 13px;
+  }
+  .entity-link small {
+    font-size: 11px;
+  }
+  .table-scroll td {
+    font-size: 13px;
+  }
+  .table-scroll th {
+    font-size: 11px;
+  }
+  .stat-label {
+    font-size: 10px;
+  }
+  .stat-card p {
+    font-size: 12px;
+    white-space: normal;
+    overflow: visible;
+  }
+  .tabs button {
+    font-size: 13px;
+  }
+  .panel-foot {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .game-cards {
+    flex-wrap: wrap;
+  }
+  .mini-game {
+    min-width: 145px;
   }
 }
