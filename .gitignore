@@ -10,3 +10,5 @@ data/raw/
 playwright-report/
 test-results/
 coverage/
+.tools/
+*.tsbuildinfo
