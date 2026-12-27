@@ -401,7 +401,8 @@ def leaders(db: DB, season: str, metric: str = "pts", min_games: int = Query(0, 
 @app.get("/api/league/trends")
 def trends(db: DB):
     model = m.TeamSeason
-    columns = [func.sum(getattr(model, key)).label(key) for key in ("games", "minutes", "pts", "fgm", "fga", "fg3m", "fg3a", "fta")]
+    columns = [case((func.count(getattr(model, key)) == func.count(), func.sum(getattr(model, key))), else_=None).label(key)
+               for key in ("games", "minutes", "pts", "fgm", "fga", "fg3m", "fg3a", "fta")]
     rows = db.execute(select(model.season, func.count().label("teams"), *columns).where(model.season_type == "Regular Season").group_by(model.season).order_by(model.season)).mappings()
     return {"items": [{**metrics(dict(row)), "cohort": "Imported teams only; may be partial"} for row in rows]}
 
