@@ -1,0 +1,52 @@
+name: Verify analytics
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: cv
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: cv
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U cv" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.lock.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: python -m venv .venv
+      - run: .venv/bin/pip install -r backend/requirements.lock.txt
+      - run: ../.venv/bin/python -m pytest -q
+        working-directory: backend
+      - name: Verify PostgreSQL migration and fixture ingestion
+        working-directory: backend
+        env:
+          DATABASE_URL: postgresql+psycopg://cv:ci-only@localhost:5432/cv
+        run: |
+          ../.venv/bin/python -m alembic upgrade head
+          ../.venv/bin/python -m app.ingest fixture
+          ../.venv/bin/python -m alembic downgrade base
+          ../.venv/bin/python -m alembic upgrade head
+      - run: npm ci
+        working-directory: frontend
+      - run: npm test && npm run build
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - name: Seed isolated E2E database
+        working-directory: backend
+        run: |
+          ../.venv/bin/python -m alembic upgrade head
+          ../.venv/bin/python -m app.ingest fixture
+      - run: npm run test:e2e
+        working-directory: frontend
