@@ -2,6 +2,8 @@
 
 ## Follow-up: minimal color and typography refresh
 
+The subsequent header refinement adds a soft teal background and matching divider to the top search/season bar, with coordinated teal icons and a deeper teal equivalent in dark mode. The season selector uses a transparent background so it blends with the header. Verified with a production build and desktop/mobile visual checks. Commit: `style: tint the top header with subtle teal`.
+
 The user's visual refinement adds restrained blue, teal, amber and violet accents to summary cards, a deep-teal shot-chart feature, subtle tinted surfaces and clearer active navigation. Interface text, table values, labels and controls are larger; muted text and chart labels have stronger contrast. The system font stack favors Segoe UI, and dark-mode accents adapt to the background. Mobile descriptions wrap instead of truncating.
 
 Modified `frontend/src/styles.css` and refreshed the desktop/mobile dashboard previews. The production build and all four desktop/mobile Playwright checks pass; additional visual review covered both themes and confirmed no horizontal page overflow at 390 px. This follow-up changes presentation only. Commit: `style: add restrained color and readable typography`.

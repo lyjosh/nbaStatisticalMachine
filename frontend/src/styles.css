@@ -9,6 +9,8 @@
   font-synthesis: none;
   --bg: #f5f6f8;
   --panel: #fff;
+  --header-bg: #e6f0f0;
+  --header-line: #c7dddd;
   --text: #202a3a;
   --muted: #586b80;
   --teal: #287f79;
@@ -357,8 +359,8 @@ input[type="number"] {
 }
 .topbar {
   height: 76px;
-  border-bottom: 1px solid var(--line);
-  background: var(--panel);
+  border-bottom: 1px solid var(--header-line);
+  background: var(--header-bg);
   padding: 0 32px;
   display: flex;
   align-items: center;
@@ -366,6 +368,10 @@ input[type="number"] {
 }
 .topbar > .button {
   margin-left: -7px;
+}
+.topbar .button-ghost,
+.global-search > svg {
+  color: var(--teal);
 }
 .global-search {
   display: flex;
@@ -415,11 +421,12 @@ input[type="number"] {
   font-size: 14px;
   height: auto;
   font-weight: 600;
+  background: transparent;
 }
 .header-divider {
   height: 23px;
   width: 1px;
-  background: var(--line);
+  background: var(--header-line);
   margin: 0 5px;
 }
 .workspace-avatar {
@@ -1501,6 +1508,8 @@ footer > a {
   color-scheme: dark;
   --bg: #141c27;
   --panel: #1b2634;
+  --header-bg: #20383f;
+  --header-line: #34565c;
   --text: #e4eaf2;
   --muted: #b1bece;
   --blue: #81aff1;
