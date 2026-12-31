@@ -25,7 +25,7 @@ describe("statistical UI", () => {
     expect(screen.getByText("62.5%")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Sample/ })).toHaveAttribute(
       "href",
-      "/players/p1",
+      "/players/p1?season=2024-25",
     );
   });
   it("exposes sorting and bounds pagination", () => {

@@ -3,10 +3,10 @@ test('research flow uses real API results and persists selections', async ({ pag
   const errors: string[] = []; page.on('pageerror', e => errors.push(e.message))
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'The league, at a glance.' })).toBeVisible()
-  const response = await request.get('http://127.0.0.1:8000/api/players?season=2024-25&page_size=5')
+  const response = await request.get('/api/players?season=2024-25&page_size=5')
   const { items } = await response.json()
-  const coverage = await (await request.get('http://127.0.0.1:8000/api/metadata/data-coverage')).json()
-  const shot = (await (await request.get('http://127.0.0.1:8000/api/shots?page_size=1')).json()).items[0]
+  const coverage = await (await request.get('/api/metadata/data-coverage')).json()
+  const shot = (await (await request.get('/api/shots?page_size=1')).json()).items[0]
   expect(items.length).toBeGreaterThanOrEqual(2)
   await page.goto('/players?season=2024-25')
   await expect(page.getByRole('link', { name: new RegExp(items[0].name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) }).first()).toBeVisible()
@@ -23,7 +23,7 @@ test('research flow uses real API results and persists selections', async ({ pag
   await page.getByRole('button', { name: 'Save comparison' }).click()
   await page.goto('/saved')
   await expect(page.getByRole('link', { name: `${items[0].name} vs ${items[1].name}` })).toBeVisible()
-  await page.goto(`/shots?season=2024-25&player=${shot.player_id}&mode=hex`)
+  await page.goto(`/shots?season=${shot.season}&player=${shot.player_id}&mode=hex`)
   await expect(page.getByRole('img', { name: /NBA half-court/ })).toBeVisible()
   await page.getByRole('button', { name: 'Individual shots', exact: true }).click()
   await expect(page.getByRole('img', { name: /NBA half-court/ })).toBeVisible()
@@ -32,7 +32,7 @@ test('research flow uses real API results and persists selections', async ({ pag
   await page.goto('/')
   await expect(page.getByText(`${coverage.seasons.length} seasons available`, { exact: true })).toBeVisible()
   await page.waitForLoadState('networkidle')
-  await page.screenshot({ path: `../docs/dashboard-${testInfo.project.name}.png`, fullPage: true })
+  await page.screenshot({ path: testInfo.outputPath('dashboard.png'), fullPage: true })
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy()
   expect(errors).toEqual([])
 })
@@ -49,4 +49,22 @@ test('mobile navigation and empty coverage remain usable', async ({ page }, test
   await expect(page.getByRole('heading', { name: 'Your next insight starts with data' })).toBeVisible()
   await page.getByRole('button', { name: 'Toggle color theme' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+})
+
+
+test('historical game links keep shot season and skip the league chart library', async ({ page, request }) => {
+  const response = await request.get('/api/shots?season=2024-25&page_size=1')
+  const { items: [shot] } = await response.json()
+  expect(shot).toBeDefined()
+  const chartRequests: string[] = []
+  page.on('request', request => {
+    if (/ChartPanel|echarts/.test(request.url())) chartRequests.push(request.url())
+  })
+  await page.goto(`/games/${shot.game_id}?season=2026-27`)
+  await page.getByRole('link', { name: 'Explore game shot chart' }).click()
+  const query = new URL(page.url()).searchParams
+  expect(query.get('season')).toBe(shot.season)
+  expect(query.get('season_type')).toBe(shot.season_type)
+  await expect(page.getByRole('img', { name: /NBA half-court/ })).toBeVisible()
+  expect(chartRequests).toEqual([])
 })

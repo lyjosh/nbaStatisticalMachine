@@ -16,11 +16,12 @@ import {
   Field,
   Normalization,
   Pager,
+  SeasonTypeFilter,
   PageTitle,
   StatTable,
   Status,
 } from "../components/Shared";
-import { fmt, useAPI, useStored, type Page, type Row } from "../lib";
+import { fmt, params, useAPI, useStored, type Page, type Row } from "../lib";
 import { useSeason } from "../App";
 
 export function Explorer({ leaderboard = false }: { leaderboard?: boolean }) {
@@ -233,9 +234,14 @@ export function Explorer({ leaderboard = false }: { leaderboard?: boolean }) {
 export function Profile() {
   const { id } = useParams(),
     season = useSeason(),
+    [search, setSearch] = useSearchParams(),
+    season_type = search.get("season_type") || "Regular Season",
     player = useAPI(`/api/players/${id}`),
-    stats = useAPI(`/api/players/${id}/stats`),
-    logs = useAPI<Page>(`/api/players/${id}/game-logs`, { season });
+    stats = useAPI(`/api/players/${id}/stats`, { season_type }),
+    logs = useAPI<Page>(`/api/players/${id}/game-logs`, {
+      season,
+      season_type,
+    });
   const [favorite, setFavorite] = useStored<string[]>("favorites", []),
     [recent, setRecent] = useStored<Row[]>("recent", []);
   const [metric, setMetric] = useState("pts");
@@ -291,7 +297,7 @@ export function Profile() {
           </Button>
           <Link
             className="button button-primary"
-            to={`/compare/players?selection=${id}:${season}`}
+            to={`/compare/players?${params({ selection: `${id}:${season}`, season_type })}`}
           >
             <ArrowLeftRight size={14} />
             Compare
@@ -351,7 +357,7 @@ export function Profile() {
         </div>
         <Chart
           title={`${columnLabels[metric]} through the seasons`}
-          subtitle="Per game · imported regular seasons"
+          subtitle={`Per game · imported ${season_type.toLowerCase()}`}
           empty={!rows.length}
           option={{
             tooltip: { trigger: "axis" },
@@ -425,14 +431,28 @@ export function Profile() {
               {player.data.draft.pick ?? "—"}
             </p>
           )}
-          <Link className="button button-outline" to={`/shots?player=${id}`}>
+          <Link
+            className="button button-outline"
+            to={`/shots?${params({ player: id, season, season_type })}`}
+          >
             Explore shot locations
           </Link>
         </section>
       </div>
       <section className="panel section-space">
         <div className="panel-heading">
-          <h2>Game log · {season}</h2>
+          <h2>
+            Game log {season}
+            {logs.data && ` · ${logs.data.total.toLocaleString()} imported`}
+          </h2>
+          <SeasonTypeFilter
+            value={season_type}
+            onChange={(value) => {
+              const next = new URLSearchParams(search);
+              next.set("season_type", value);
+              setSearch(next);
+            }}
+          />
         </div>
         <Status query={logs}>
           {logs.data?.items.length ? (

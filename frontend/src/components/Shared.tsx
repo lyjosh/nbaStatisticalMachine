@@ -11,7 +11,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { Button } from "./ui/button";
-import { csv, fmt, type Row } from "../lib";
+import { csv, fmt, params, type Row } from "../lib";
 
 export function Empty({
   title = "Your next insight starts with data",
@@ -145,7 +145,15 @@ export function StatTable({
             <tr key={`${r.id || r.name}-${r.season}-${i}`}>
               <td className="rank-cell">{i + 1}</td>
               <td>
-                <Link className="entity-link" to={`/${entity}/${r.id}`}>
+                <Link
+                  className="entity-link"
+                  to={{
+                    pathname: `/${entity}/${r.id}`,
+                    search: /^\d{4}-\d{2}$/.test(r.season)
+                      ? params({ season: r.season, season_type: r.season_type })
+                      : "",
+                  }}
+                >
                   <span
                     className="avatar"
                     style={
@@ -266,5 +274,22 @@ export function Normalization({
       <option value="per_100">Per 100 possessions</option>
       <option value="totals">Season totals</option>
     </select>
+  );
+}
+
+export function SeasonTypeFilter({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <Field label="Season type">
+      <select value={value} onChange={(event) => onChange(event.target.value)}>
+        <option>Regular Season</option>
+        <option>Playoffs</option>
+      </select>
+    </Field>
   );
 }

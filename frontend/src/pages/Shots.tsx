@@ -10,15 +10,37 @@ export default function Shots() {
   const season = useSeason(),
     [p, setP] = useSearchParams(),
     [tooltip, setTooltip] = useState<Row | null>(null),
+    [playerSearch, setPlayerSearch] = useState(""),
     court = useRef<SVGSVGElement>(null);
   const mode = p.get("mode") || "hex",
     player = p.get("player") || "",
     team = p.get("team") || "",
     size = Number(p.get("bin_size") || 30),
     minimum = Number(p.get("min_attempts") || 10);
-  const players = useAPI<Page>("/api/players", { season, page_size: 100 }),
-    teams = useAPI("/api/teams", { season });
-  const filters = { ...Object.fromEntries(p), season, player, team };
+  const season_type = p.get("season_type") || "Regular Season",
+    game = p.get("game");
+  const coverage = useAPI<{
+    players: { player_id: string; name: string; shots: number }[];
+    shots: number;
+    selected_player_name: string | null;
+  }>("/api/shots/coverage", { season, season_type, player, team, game });
+  const coveredPlayers = coverage.data?.players || [],
+    eligiblePlayers = coveredPlayers.filter(
+      (r) =>
+        r.player_id === player ||
+        r.name
+          .toLocaleLowerCase()
+          .includes(playerSearch.trim().toLocaleLowerCase()),
+    ),
+    selectedHasCoverage = coveredPlayers.some((r) => r.player_id === player);
+  const teams = useAPI("/api/teams", { season, season_type });
+  const filters = {
+    ...Object.fromEntries(p),
+    season,
+    season_type,
+    player,
+    team,
+  };
   delete (filters as Row).mode;
   const shots = useAPI<Page>(
     "/api/shots",
@@ -100,15 +122,27 @@ export default function Shots() {
       </PageTitle>
       <section className="panel">
         <div className="filter-bar">
-          <Field label="PLAYER">
+          <Field label="Find a player with shots">
+            <input
+              type="search"
+              value={playerSearch}
+              onChange={(event) => setPlayerSearch(event.target.value)}
+            />
+          </Field>
+          <Field label="Player">
             <select
               value={player}
               onChange={(e) => update("player", e.target.value)}
             >
-              <option value="">All imported players</option>
-              {players.data?.items.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.name}
+              <option value="">All players with shots</option>
+              {player && !selectedHasCoverage && (
+                <option value={player}>
+                  {coverage.data?.selected_player_name || player}
+                </option>
+              )}
+              {eligiblePlayers.map((r) => (
+                <option key={r.player_id} value={r.player_id}>
+                  {r.name} ({r.shots.toLocaleString()} shots)
                 </option>
               ))}
             </select>
@@ -230,12 +264,15 @@ export default function Shots() {
           <div className="panel-heading">
             <div>
               <h2>
-                {players.data?.items.find((r) => r.id === player)?.name ||
+                {coverage.data?.selected_player_name ||
                   teams.data?.items.find((r: Row) => r.id === team)?.name ||
                   "Imported shot observations"}
               </h2>
               <p>
-                {season} · {total.toLocaleString()} total attempts
+                {season} · {season_type} · {total.toLocaleString()} matching
+                attempts
+                {coverage.data &&
+                  ` of ${coverage.data.shots.toLocaleString()} imported`}
                 {outside > 0 ? ` · ${outside} beyond half-court` : ""}
               </p>
             </div>
@@ -397,10 +434,19 @@ export default function Shots() {
                 </svg>
               )
             ) : (
-              <Empty title="Shot coordinates unavailable">
-                No shot records match this selection. Import real shot
-                coordinates; historical locations are never estimated.
-              </Empty>
+              <Status query={coverage}>
+                {coverage.data?.shots === 0 ? (
+                  <Empty title="No shot coordinates imported">
+                    This season, season type, and player, team or game selection
+                    has no shot coverage.
+                  </Empty>
+                ) : (
+                  <Empty title="No shots match these filters">
+                    Adjust the shot filters to see more of the imported
+                    attempts.
+                  </Empty>
+                )}
+              </Status>
             )}
           </Status>
           <div className="court-legend">

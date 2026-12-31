@@ -5,7 +5,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import select, func, case, and_, or_
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, aliased
 from sqlalchemy.exc import SQLAlchemyError
 import numpy as np
 from .db import get_db
@@ -96,18 +96,55 @@ def health(db: DB):
     return {"status": "ok"}
 
 
+def observation_coverage(db, seasons):
+    shot_counts = select(m.Shot.season, m.Shot.season_type, func.count(),
+                         func.count(m.Shot.player_id.distinct())).group_by(m.Shot.season, m.Shot.season_type)
+    log_counts = (select(m.Game.season, m.Game.season_type, func.count(),
+                         func.count(m.PlayerGame.player_id.distinct()))
+                  .select_from(m.PlayerGame).join(m.Game).group_by(m.Game.season, m.Game.season_type))
+    details = {(season, "Regular Season"): {} for season in seasons}
+    for season in db.scalars(select(m.Game.season).where(m.Game.season_type == "Playoffs").distinct()):
+        details[season, "Playoffs"] = {}
+    for key, query in (("shots", shot_counts), ("game_logs", log_counts)):
+        for season, season_type, total, players_count in db.execute(query):
+            details.setdefault((season, season_type), {}).update({key: total, f"{key}_players": players_count})
+    return [{"season": season, "season_type": season_type,
+             "shots": 0, "shots_players": 0, "game_logs": 0, "game_logs_players": 0, **details[season, season_type]}
+            for season in seasons for season_type in ("Regular Season", "Playoffs") if (season, season_type) in details]
+
+
 @app.get("/api/metadata/data-coverage")
-def coverage(db: DB):
+def coverage(db: DB, include_observation_coverage: bool = False):
     seasons = list(db.scalars(select(m.Season.id).order_by(m.Season.id.desc())))
     runs = list(db.scalars(select(m.SyncRun).order_by(m.SyncRun.id.desc()).limit(10)))
-    return {"seasons": seasons, "players": db.scalar(select(func.count()).select_from(m.Player)),
-            "teams": db.scalar(select(func.count()).select_from(m.Team)),
-            "games": db.scalar(select(func.count()).select_from(m.Game)),
-            "shots": db.scalar(select(func.count()).select_from(m.Shot)),
-            "synthetic": bool(db.scalar(select(func.count()).select_from(m.PlayerSeason).where(m.PlayerSeason.provider == "synthetic"))),
-            "providers": list(db.scalars(select(m.SyncRun.provider).where(m.SyncRun.status == "success").distinct())),
-            "syncs": [record(run) for run in runs],
-            "note": "Counts describe imported records. Coverage may be partial. No live provider requests are made by this API."}
+    result = {"seasons": seasons, "players": db.scalar(select(func.count()).select_from(m.Player)),
+              "teams": db.scalar(select(func.count()).select_from(m.Team)),
+              "games": db.scalar(select(func.count()).select_from(m.Game)),
+              "shots": db.scalar(select(func.count()).select_from(m.Shot)),
+              "synthetic": bool(db.scalar(select(func.count()).select_from(m.PlayerSeason).where(m.PlayerSeason.provider == "synthetic"))),
+              "providers": list(db.scalars(select(m.SyncRun.provider).where(m.SyncRun.status == "success").distinct())),
+              "syncs": [record(run) for run in runs],
+              "note": "Counts describe imported records. Coverage may be partial. No live provider requests are made by this API."}
+    if include_observation_coverage:
+        result["observation_coverage"] = observation_coverage(db, seasons)
+    return result
+
+
+def team_player_rows(team_id):
+    player_season = m.PlayerSeason
+    split = aliased(player_season)
+    has_split = select(split.player_id).where(
+        split.player_id == player_season.player_id,
+        split.season == player_season.season,
+        split.season_type == player_season.season_type,
+        split.scope != "total",
+    ).exists()
+    # Legacy NBA totals can carry the last team's ID even for a traded player.
+    # Canonical totals may identify a single team when there are no split rows.
+    return and_(player_season.team_id == team_id, or_(
+        player_season.scope != "total",
+        and_(player_season.provider != "nba", ~has_split),
+    ))
 
 
 @app.get("/api/players")
@@ -123,12 +160,13 @@ def players(db: DB, season: str | None = None, q: str = "", team: str | None = N
     expr = expressions(m.PlayerSeason, normalization)
     if sort not in expr and sort != "name":
         raise HTTPException(422, "Unsupported sort metric")
-    query = select(m.PlayerSeason).join(m.Player).where(m.PlayerSeason.scope == "total", m.PlayerSeason.season_type == season_type)
+    query = select(m.PlayerSeason).join(m.Player).where(m.PlayerSeason.season_type == season_type)
+    query = query.where(team_player_rows(team) if team else m.PlayerSeason.scope == "total")
     if season:
         query = query.where(m.PlayerSeason.season == season)
     if q:
         query = query.where(m.Player.name.icontains(q, autoescape=True))
-    for value, condition in [(team, m.PlayerSeason.team_id == team), (position, m.Player.position == position),
+    for value, condition in [(position, m.Player.position == position),
                              (draft_year, m.Player.draft_year == draft_year)]:
         if value is not None:
             query = query.where(condition)
@@ -219,12 +257,12 @@ def player_stats(db: DB, identity: str, season: str | None = None, normalization
 
 
 @app.get("/api/players/{identity}/game-logs")
-def player_logs(db: DB, identity: str, season: str | None = None, page_number: int = Query(1, ge=1, alias="page"), page_size: int = Query(25, ge=1, le=100)):
+def player_logs(db: DB, identity: str, season: str | None = None, season_type: SeasonType = "Regular Season", page_number: int = Query(1, ge=1, alias="page"), page_size: int = Query(25, ge=1, le=100)):
     require(db, m.Player, identity)
-    query = select(m.PlayerGame).join(m.Game).where(m.PlayerGame.player_id == identity)
+    query = select(m.PlayerGame).join(m.Game).where(m.PlayerGame.player_id == identity, m.Game.season_type == season_type)
     if season:
         query = query.where(m.Game.season == season)
-    result = page(db, query.order_by(m.Game.date.desc()), page_number, page_size)
+    result = page(db, query.order_by(m.Game.date.desc(), m.Game.id), page_number, page_size)
     result["items"] = [{**metrics(row), "game": record(db.get(m.Game, row["game_id"]))} for row in result["items"]]
     return result
 
@@ -240,12 +278,14 @@ def teams(db: DB, season: str | None = None, q: str = "", season_type: SeasonTyp
 
 
 @app.get("/api/teams/{identity}")
-def team(db: DB, identity: str, season: str | None = None):
+def team(db: DB, identity: str, season: str | None = None, season_type: SeasonType = "Regular Season"):
     result = record(require(db, m.Team, identity))
-    query = select(m.PlayerSeason).where(m.PlayerSeason.team_id == identity)
+    query = select(m.PlayerSeason).where(team_player_rows(identity), m.PlayerSeason.season_type == season_type)
     if season:
         query = query.where(m.PlayerSeason.season == season)
-    result["roster"] = enrich(db, list(db.scalars(query.limit(100))), m.PlayerSeason, "per_game")
+    query = query.order_by(m.PlayerSeason.season.desc(), m.PlayerSeason.minutes.desc().nulls_last(),
+                           m.PlayerSeason.player_id).limit(100)
+    result["roster"] = enrich(db, list(db.scalars(query)), m.PlayerSeason, "per_game")
     return result
 
 
@@ -294,6 +334,21 @@ class ShotFilters:
 
 
 SF = Annotated[ShotFilters, Depends()]
+
+
+@app.get("/api/shots/coverage")
+def shot_coverage(db: DB, season: str, season_type: SeasonType = "Regular Season",
+                  player: str | None = None, team: str | None = None, game: str | None = None):
+    shot_scope = shot_query(season=season, season_type=season_type, team=team, game=game)
+    scope = shot_scope.subquery()
+    players = db.execute(select(scope.c.player_id, m.Player.name, func.count().label("shots"))
+                         .join(m.Player, m.Player.id == scope.c.player_id)
+                         .group_by(scope.c.player_id, m.Player.name)
+                         .order_by(m.Player.name, scope.c.player_id)).mappings()
+    items = [dict(row) for row in players]
+    selected = db.get(m.Player, player) if player else None
+    return {"players": items, "shots": sum(row["shots"] for row in items if not player or row["player_id"] == player),
+            "selected_player_name": selected.name if selected else None}
 
 
 @app.get("/api/shots")
@@ -354,9 +409,11 @@ def shot_aggregate(db: DB, filters: SF, grouping: Literal["grid", "zone", "hex"]
 
 
 @app.get("/api/games")
-def games(db: DB, season: str | None = None, team: str | None = None, date_from: date | None = None,
+def games(db: DB, season: str | None = None, season_type: SeasonType | None = None, team: str | None = None, date_from: date | None = None,
           date_to: date | None = None, page_number: int = Query(1, ge=1, alias="page"), page_size: int = Query(25, ge=1, le=100)):
     query = select(m.Game)
+    if season_type:
+        query = query.where(m.Game.season_type == season_type)
     if season:
         query = query.where(m.Game.season == season)
     if team:

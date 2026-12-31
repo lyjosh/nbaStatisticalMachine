@@ -202,14 +202,23 @@ function SearchBox() {
   );
 }
 export default function App() {
-  const [storedSeason, setStoredSeason] = useStored("season", "2024-25"),
+  const [storedSeason, setStoredSeason] = useStored<string | null>(
+      "season",
+      null,
+    ),
     [theme, setTheme] = useStored("theme", "light");
   const [collapsed, setCollapsed] = useStored("sidebar-collapsed", false),
     [mobile, setMobile] = useState(false);
-  const [search, setSearch] = useSearchParams(),
-    season = search.get("season") || storedSeason;
-  const coverage = useAPI("/api/metadata/data-coverage"),
-    location = useLocation();
+  const [search, setSearch] = useSearchParams();
+  const coverage = useAPI<{ seasons: string[] } & Row>(
+    "/api/metadata/data-coverage",
+  );
+  const season =
+    search.get("season") ||
+    storedSeason ||
+    coverage.data?.seasons[0] ||
+    "2024-25";
+  const location = useLocation();
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
@@ -394,7 +403,9 @@ function Saved() {
   );
 }
 function Settings() {
-  const coverage = useAPI("/api/metadata/data-coverage");
+  const coverage = useAPI("/api/metadata/data-coverage", {
+    include_observation_coverage: true,
+  });
   const [favorites] = useStored<string[]>("favorites", []),
     [recent] = useStored<Row[]>("recent", []);
   return (
@@ -416,6 +427,39 @@ function Settings() {
             ))}
           </div>
           <p>{coverage.data?.note}</p>
+          {!!coverage.data?.observation_coverage?.length && (
+            <div className="table-scroll">
+              <table>
+                <caption>Shot and player game-log coverage</caption>
+                <thead>
+                  <tr>
+                    <th>Season</th>
+                    <th>Season type</th>
+                    <th>Shots</th>
+                    <th>Players with shots</th>
+                    <th>Game logs</th>
+                    <th>Players with game logs</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {coverage.data.observation_coverage.map((r: Row) => (
+                    <tr key={`${r.season}-${r.season_type}`}>
+                      <td>{r.season}</td>
+                      <td>{r.season_type}</td>
+                      {[
+                        "shots",
+                        "shots_players",
+                        "game_logs",
+                        "game_logs_players",
+                      ].map((key) => (
+                        <td key={key}>{(r[key] ?? 0).toLocaleString()}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
           <h3>Import your first season</h3>
           <p>
             From the backend directory, after installing dependencies and

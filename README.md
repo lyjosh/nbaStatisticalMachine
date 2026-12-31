@@ -16,10 +16,11 @@ Copy-Item .env.example .env
 docker compose up --build -d
 docker compose exec api python -m app.ingest nba --season 2024-25
 docker compose exec api python -m app.nba_extra --season 2024-25
+docker compose exec api python -m app.nba_extra --season 2024-25 --player-season-logs
 docker compose exec api python -m app.ingest nba --season 2024-25 --shots-player 201939
 ```
 
-Open [CourtVision](http://localhost:8080) and [OpenAPI documentation](http://localhost:8000/docs). The database persists in a named volume. `docker compose down` stops the stack without removing data. The initial season command retrieves totals and game results; advanced/bio and shot commands are optional. Web requests never contact NBA providers.
+Open [CourtVision](http://localhost:8080) and [OpenAPI documentation](http://localhost:8000/docs). The database persists in a named volume. `docker compose down` stops the stack without removing data. The initial season command retrieves totals and game results; the advanced/bio, league player logs, and shot commands are optional. League player logs populate NBA team filters and rosters. Web requests never contact NBA providers.
 
 Docker configuration is supplied but could not be executed in the initial Windows environment because Docker was not installed. CI includes PostgreSQL migration/ingestion verification.
 
@@ -58,12 +59,13 @@ From `backend`:
 
 ```powershell
 # Idempotent base-season upserts; rerun to refresh without duplicating records.
-python -m app.ingest nba --season 2024-25
+python -m app.ingest nba --season 2026-27
 # Optional advanced metrics and available biographical fields.
-python -m app.nba_extra --season 2024-25
-# Individual player's actual season shots and game logs; base import required first.
-python -m app.ingest nba --season 2024-25 --shots-player 201939
-python -m app.nba_extra --season 2024-25 --player-logs 201939
+python -m app.nba_extra --season 2026-27
+# Season player game logs and team contributions; base import required first.
+python -m app.nba_extra --season 2026-27 --player-season-logs
+# Actual season shots. Repeat --shots-player to import several players.
+python -m app.ingest nba --season 2026-27 --shots-player 201939 --shots-player 1629029
 # Import additional historical seasons, or Playoffs using --season-type Playoffs.
 python -m app.ingest nba --season 2023-24
 # Canonical CSV folder or SQLite database. See docs/IMPORTS.md for mapping.
@@ -81,7 +83,7 @@ Native commands use your active virtual environment; otherwise substitute the ve
 ## Implemented views
 
 - Dashboard: database coverage, category leaders, standings, latest imported games and season scoring trend.
-- Players/leaderboards: server-side filtering, rate sorting, paginated results, configurable columns, page CSV export, URL filters, profiles, career chart, favorites, recent profiles and imported advanced metrics.
+- Players/leaderboards: server-side filtering, rate sorting, paginated results, configurable columns, team-specific contributions, page CSV export, URL filters, profiles, career chart, favorites, recent profiles and imported advanced metrics.
 - Teams: directory, season record, roster/contributions and historical totals.
 - Comparisons: two to five player/team selections, independent seasons, imported career mode, totals/per-game/per-36/per-100, tables, grouped bars and shooting radar, bookmarkable URLs and local saves.
 - Shots: accurate SVG half-court, made/miss scatter, SQL hex aggregation, density, zone FG%, frequency and points per shot; player/team/game/opponent/date/period/home-away/type/result filters; sample suppression and SVG/CSV export. Individual scatter is capped at 2,000 and discloses truncation; aggregate modes use all matching shots.
@@ -101,7 +103,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-E2E tests require a migrated and seeded local database. For fully offline tests, use the synthetic fixture; they do not depend on provider connectivity. Playwright starts the API and Vite servers. Backend unit tests isolate all writes in temporary databases. CI validates PostgreSQL DDL and fixture ingestion and runs E2E against SQLite without fetching provider data.
+E2E tests require a migrated and seeded local database. For fully offline tests, use the synthetic fixture; they do not depend on provider connectivity. Playwright starts the API and Vite servers. Backend unit tests isolate all writes in temporary databases. CI validates PostgreSQL migrations, fixture ingestion, shot aggregation, missing-value handling, and Redis cache invalidation. Browser tests use SQLite without fetching provider data.
 
 ## Architecture and deployment
 

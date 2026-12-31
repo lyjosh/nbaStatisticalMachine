@@ -15,7 +15,15 @@ import {
   X,
 } from "lucide-react";
 import { useSeason } from "../App";
-import { fmt, palette, useAPI, useStored, type Page, type Row } from "../lib";
+import {
+  fmt,
+  palette,
+  params,
+  useAPI,
+  useStored,
+  type Page,
+  type Row,
+} from "../lib";
 import Chart from "../components/Chart";
 import { Button } from "../components/ui/button";
 import {
@@ -25,6 +33,7 @@ import {
   Field,
   Normalization,
   PageTitle,
+  SeasonTypeFilter,
   StatTable,
   Status,
 } from "../components/Shared";
@@ -59,7 +68,7 @@ export function Teams() {
           <div className="team-grid">
             {query.data.items.map((t: Row) => (
               <Link
-                to={`/teams/${t.id}`}
+                to={`/teams/${t.id}?${params({ season })}`}
                 className="panel team-card"
                 key={t.id}
               >
@@ -100,8 +109,10 @@ export function Teams() {
 export function TeamProfile() {
   const { id } = useParams(),
     season = useSeason(),
-    team = useAPI(`/api/teams/${id}`, { season }),
-    stats = useAPI(`/api/teams/${id}/stats`);
+    [search, setSearch] = useSearchParams(),
+    season_type = search.get("season_type") || "Regular Season",
+    team = useAPI(`/api/teams/${id}`, { season, season_type }),
+    stats = useAPI(`/api/teams/${id}/stats`, { season_type });
   const rows: Row[] = stats.data?.items || [],
     selected = rows.find((r) => r.season === season);
   return (
@@ -114,12 +125,15 @@ export function TeamProfile() {
         >
           <Link
             className="button button-primary"
-            to={`/compare/teams?selection=${id}:${season}`}
+            to={`/compare/teams?${params({ selection: `${id}:${season}`, season_type })}`}
           >
             <ArrowLeftRight size={14} />
             Compare
           </Link>
-          <Link className="button button-outline" to={`/shots?team=${id}`}>
+          <Link
+            className="button button-outline"
+            to={`/shots?${params({ team: id, season, season_type })}`}
+          >
             Team shot chart
           </Link>
         </PageTitle>
@@ -147,8 +161,24 @@ export function TeamProfile() {
       <section className="panel section-space">
         <div className="panel-heading">
           <h2>Roster & contributions</h2>
+          <SeasonTypeFilter
+            value={season_type}
+            onChange={(value) => {
+              const next = new URLSearchParams(search);
+              next.set("season_type", value);
+              setSearch(next);
+            }}
+          />
         </div>
-        <StatTable rows={team.data?.roster || []} />
+        <Status query={team}>
+          {team.data?.roster?.length ? (
+            <StatTable rows={team.data.roster} />
+          ) : (
+            <Empty title="No team contributions imported">
+              Import player team splits for this season and season type.
+            </Empty>
+          )}
+        </Status>
       </section>
       <section className="panel section-space">
         <div className="panel-heading">
@@ -186,7 +216,8 @@ export function Comparison() {
     location = useLocation();
   const selections = p.getAll("selection"),
     normalization = p.get("normalization") || "per_game",
-    comparison = p.get("comparison") || "season";
+    comparison = p.get("comparison") || "season",
+    season_type = p.get("season_type") || "Regular Season";
   const [candidate, setCandidate] = useState(""),
     [candidateSeason, setCandidateSeason] = useState(season),
     [q, setQ] = useState("");
@@ -194,12 +225,13 @@ export function Comparison() {
     [didSave, setDidSave] = useState(false);
   const options = useAPI<Page>(`/api/${kind}`, {
     season: candidateSeason,
+    season_type,
     q,
     page_size: 100,
   });
   const result = useAPI(
     `/api/${kind}/compare`,
-    { selections, normalization, comparison },
+    { selections, normalization, comparison, season_type },
     selections.length >= 2,
   );
   const rows: Row[] = result.data?.items || [],

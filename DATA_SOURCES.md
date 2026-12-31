@@ -19,8 +19,18 @@ Software licenses do not confer rights to provider content. No provider dataset 
 
 Sync history records start, finish, status, row count, provider, and errors. Current-season refreshes should run as an external scheduled job after games, subject to access and provider terms. Historical seasons are imported on demand, then corrected through idempotent reimports. The API exposes actual stored seasons, counts and last successful imports. Empty data is not zero production performance. Tracking, awards, PER, win shares, historical coordinates and possessions are unavailable until explicitly imported. No coordinate estimation is allowed.
 
-## Actual local import verified during this session
+## Local regular-season coverage as of December 30, 2026
 
-The ignored local SQLite database contains NBA Stats base observations for 2022–23, 2023–24 and 2024–25: 771 unique players, 1,680 player-season rows, 30 teams, 90 team-season rows and 3,685 games. The 2024–25 enrichment has 569 player advanced rows and 30 team advanced rows, with available height/weight/draft data and observed possessions. Stephen Curry has 1,258 actual 2024–25 shots and 70 game-log records. These counts describe this workspace, not a bundled redistributable dataset or a promise about future provider access.
+The local SQLite database combines traditional NBA Stats totals and game results across five seasons using NBA player, team and game IDs. The 2026–27 snapshot includes games through December 29, 2026. Advanced rows include available provider-reported possessions, and the enrichment also imports available height, weight and draft year. [NBA player totals](https://www.nba.com/stats/players/traditional?Season=2026-27&PerMode=Totals) · [NBA games](https://www.nba.com/games)
 
-Five 2024–25 games returned ambiguous home/away matchup labels in LeagueGameLog (both rows marked away). Ten associated team-game rows were skipped and logged. No home designation was inferred. Total season records are still available, but game coverage is partial. Other players' shot/game-log data and PBP, tracking, awards, lineups, PER and win shares are not populated by the current import. API coverage and UI empty states disclose missing observations. Synthetic fixtures are stored separately in `backend/fixture.db` and are not mixed into the real database.
+| Season | Player totals | Team totals | Games | Player advanced | Team advanced |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2022–23 | 539 | 30 | 1,230 | 0 | 0 |
+| 2023–24 | 572 | 30 | 1,230 | 0 | 0 |
+| 2024–25 | 569 | 30 | 1,225 | 569 | 30 |
+| 2025–26 | 582 | 30 | 1,225 | 582 | 30 |
+| 2026–27 | 506 | 30 | 489 | 506 | 30 |
+
+The game importer skipped five games each in 2024–25 and 2025–26 and one in 2026–27 because LeagueGameLog supplied ambiguous home and away labels. Season totals come from separate NBA endpoints. Shot charts cover 4,624 attempts across Stephen Curry, Luka Dončić, and Nikola Jokić. The 2024–25 snapshot has 3,647 attempts across all three players. The 2026–27 snapshot has 977 attempts across Curry and Dončić.
+
+The database has 115,809 player-game rows and team splits across all five seasons. Player game rows require verified participating teams and game IDs. Team splits use the team ID observed on the source player log and can include games with ambiguous home and away designations. Player game logs and season totals come from separate snapshots, so in-progress season counts can differ. Synthetic fixtures reside in `backend/fixture.db`. The NBA Stats data resides in the Git-ignored `backend/nba.db`.

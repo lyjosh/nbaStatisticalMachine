@@ -12,9 +12,17 @@ import {
 import Chart from "../components/Chart";
 import { Button } from "../components/ui/button";
 import { Empty, PageTitle, StatTable, Status } from "../components/Shared";
-import { fmt, useAPI, type Page, type Row } from "../lib";
+import { fmt, params, useAPI, type Page, type Row } from "../lib";
 import { useSeason } from "../App";
 import { useState } from "react";
+
+const leaderboardMetrics: Record<string, string> = {
+  pts: "Points",
+  reb: "Rebounds",
+  ast: "Assists",
+  stl: "Steals",
+  blk: "Blocks",
+};
 
 export default function Dashboard({ coverage }: { coverage?: Row }) {
   const season = useSeason(),
@@ -30,10 +38,23 @@ export default function Dashboard({ coverage }: { coverage?: Row }) {
     limit: 5,
   });
   const teams = useAPI("/api/teams", { season }),
-    games = useAPI<Page>("/api/games", { season, page_size: 3 }),
+    games = useAPI<Page>("/api/games", {
+      season,
+      season_type: "Regular Season",
+      page_size: 3,
+    }),
     trends = useAPI("/api/league/trends");
   const rows = leaders.data?.items || [],
-    teamRows = (teams.data?.items || []).filter((r: Row) => r.stats);
+    teamRows: Row[] = (teams.data?.items || [])
+      .filter((r: Row) => r.stats)
+      .map((r: Row) => ({
+        ...r,
+        win_pct:
+          r.stats.wins != null && r.stats.games > 0
+            ? r.stats.wins / r.stats.games
+            : null,
+      }))
+      .sort((a: Row, b: Row) => (b.win_pct ?? -1) - (a.win_pct ?? -1));
   const stats = [
     {
       label: "IMPORTED PLAYERS",
@@ -108,13 +129,7 @@ export default function Dashboard({ coverage }: { coverage?: Row }) {
             </Link>
           </div>
           <div className="tabs">
-            {[
-              ["pts", "Points"],
-              ["reb", "Rebounds"],
-              ["ast", "Assists"],
-              ["stl", "Steals"],
-              ["blk", "Blocks"],
-            ].map(([key, label]) => (
+            {Object.entries(leaderboardMetrics).map(([key, label]) => (
               <button
                 key={key}
                 className={metric === key ? "active" : ""}
@@ -155,36 +170,24 @@ export default function Dashboard({ coverage }: { coverage?: Row }) {
                   <span>L</span>
                   <span>WIN%</span>
                 </div>
-                {[...teamRows]
-                  .sort(
-                    (a, b) =>
-                      b.stats.wins / (b.stats.games || 1) -
-                      a.stats.wins / (a.stats.games || 1),
-                  )
-                  .slice(0, 6)
-                  .map((t: Row, i) => (
-                    <Link
-                      to={`/teams/${t.id}`}
-                      className="standing-row"
-                      key={t.id}
-                    >
-                      <span>
-                        <small>{i + 1}</small>
-                        <span className="team-icon">
-                          {t.abbreviation.slice(0, 1)}
-                        </span>
-                        <strong>{t.abbreviation}</strong>
+                {teamRows.slice(0, 6).map((t: Row, i) => (
+                  <Link
+                    to={`/teams/${t.id}?${params({ season })}`}
+                    className="standing-row"
+                    key={t.id}
+                  >
+                    <span>
+                      <small>{i + 1}</small>
+                      <span className="team-icon">
+                        {t.abbreviation.slice(0, 1)}
                       </span>
-                      <span>{t.stats.wins ?? "—"}</span>
-                      <span>{t.stats.losses ?? "—"}</span>
-                      <span>
-                        {t.stats.wins == null
-                          ? "—"
-                          : ((t.stats.wins / t.stats.games) * 100).toFixed(1) +
-                            "%"}
-                      </span>
-                    </Link>
-                  ))}
+                      <strong>{t.abbreviation}</strong>
+                    </span>
+                    <span>{t.stats.wins ?? "—"}</span>
+                    <span>{t.stats.losses ?? "—"}</span>
+                    <span>{fmt(t.win_pct, "win_pct")}</span>
+                  </Link>
+                ))}
               </>
             ) : (
               <Empty title="Standings await a season import" />
@@ -198,8 +201,8 @@ export default function Dashboard({ coverage }: { coverage?: Row }) {
       </div>
       <div className="two-col">
         <Chart
-          title="Scoring, in context"
-          subtitle={`${metric.toUpperCase()} leaderboard · ${season} · points per game`}
+          title={`${leaderboardMetrics[metric]} leaders`}
+          subtitle={`${season} · ${leaderboardMetrics[metric].toLowerCase()} per game`}
           empty={!rows.length}
           option={{
             tooltip: { trigger: "axis" },
@@ -226,7 +229,7 @@ export default function Dashboard({ coverage }: { coverage?: Row }) {
             series: [
               {
                 type: "bar",
-                data: rows.map((r) => r.pts),
+                data: rows.map((r) => r[metric]),
                 barWidth: 19,
                 itemStyle: { color: "#2973cf", borderRadius: [0, 3, 3, 0] },
                 label: {
@@ -277,7 +280,7 @@ export default function Dashboard({ coverage }: { coverage?: Row }) {
               <span className="eyebrow">ON THE SCOREBOARD</span>
               <h2>Latest imported games</h2>
             </div>
-            <Link className="text-link" to="/games">
+            <Link className="text-link" to={`/games?${params({ season })}`}>
               All games <ArrowUpRight size={14} />
             </Link>
           </div>

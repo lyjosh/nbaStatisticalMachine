@@ -200,7 +200,7 @@ def nba_batches(season, season_type="Regular Season", shots_player=None):
                                  context_measure_simple="FGA", season_nullable=season,
                                  season_type_all_star=season_type)[0].to_dict("records")
         with SessionLocal() as session:
-            known_games = set(session.scalars(select(m.Game.id).where(m.Game.season == season)))
+            known_games = set(session.scalars(select(m.Game.id).where(m.Game.season == season, m.Game.season_type == season_type)))
         missing_games = {str(r["GAME_ID"]) for r in records} - known_games
         if missing_games:
             log.warning("Skipping shots for %s games without verified home/away metadata", len(missing_games))
@@ -254,7 +254,7 @@ def main():
     nba = commands.add_parser("nba")
     nba.add_argument("--season", required=True)
     nba.add_argument("--season-type", choices=["Regular Season", "Playoffs"], default="Regular Season")
-    nba.add_argument("--shots-player", help="Sync actual shots; import base season first")
+    nba.add_argument("--shots-player", action="append", help="Sync actual shots for a player ID; repeat for multiple players")
     commands.add_parser("fixture", help="Explicit synthetic development data; never NBA facts")
     args = parser.parse_args()
     if args.command == "import":
@@ -268,7 +268,8 @@ def main():
                    for name, rows in batches.items()}
         run_import(args.provider, str(args.path), batches, args.replace_season)
     elif args.command == "nba":
-        nba_sync(args.season, args.season_type, args.shots_player)
+        for player in args.shots_player or [None]:
+            nba_sync(args.season, args.season_type, player)
     else:
         from .fixture import fixture
         run_import("synthetic", "development fixture", fixture())

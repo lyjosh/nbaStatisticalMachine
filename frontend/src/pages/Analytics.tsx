@@ -1,7 +1,7 @@
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { useSeason } from "../App";
-import { fmt, useAPI, type Page, type Row } from "../lib";
+import { fmt, params, useAPI, type Page, type Row } from "../lib";
 import {
   columnLabels,
   Empty,
@@ -9,6 +9,7 @@ import {
   Field,
   Pager,
   PageTitle,
+  SeasonTypeFilter,
   Status,
 } from "../components/Shared";
 import Chart from "../components/Chart";
@@ -16,10 +17,12 @@ import Chart from "../components/Chart";
 export function Games() {
   const season = useSeason(),
     [p, setP] = useSearchParams(),
-    page = Number(p.get("page") || 1);
+    page = Number(p.get("page") || 1),
+    season_type = p.get("season_type") || "Regular Season";
   const query = useAPI<Page>("/api/games", {
     ...Object.fromEntries(p),
     season,
+    season_type,
   });
   function update(key: string, value: string) {
     const next = new URLSearchParams(p);
@@ -50,6 +53,10 @@ export function Games() {
               onChange={(e) => update("date_to", e.target.value)}
             />
           </Field>
+          <SeasonTypeFilter
+            value={season_type}
+            onChange={(value) => update("season_type", value)}
+          />
           <Export rows={query.data?.items || []} />
         </div>
         <Status query={query}>
@@ -122,7 +129,11 @@ export function Game() {
                   {g.players.map((r: Row) => (
                     <tr key={r.player_id}>
                       <td>
-                        <Link to={`/players/${r.player_id}`}>{r.name}</Link>
+                        <Link
+                          to={`/players/${r.player_id}?${params({ season: g.season, season_type: g.season_type })}`}
+                        >
+                          {r.name}
+                        </Link>
                       </td>
                       {["pts", "reb", "ast", "stl", "blk", "fg_pct"].map(
                         (k) => (
@@ -167,13 +178,15 @@ export function Game() {
           )}
         </Status>
       </section>
-      <Link
-        className="button button-outline section-space"
-        to={`/shots?game=${id}`}
-      >
-        Explore game shot chart
-        <ArrowUpRight size={14} />
-      </Link>
+      {g && (
+        <Link
+          className="button button-outline section-space"
+          to={`/shots?${params({ game: id, season: g.season, season_type: g.season_type })}`}
+        >
+          Explore game shot chart
+          <ArrowUpRight size={14} />
+        </Link>
+      )}
     </>
   );
 }
